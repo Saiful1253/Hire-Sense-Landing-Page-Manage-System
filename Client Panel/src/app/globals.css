@@ -19,8 +19,65 @@
   }
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+@keyframes robotFloat3D {
+  0%,
+  100% {
+    transform: perspective(900px) translateY(0px) rotateY(-4deg) rotateX(1deg);
+  }
+  50% {
+    transform: perspective(900px) translateY(-10px) rotateY(6deg) rotateX(-2deg);
+  }
+}
+
+@keyframes robotWaveHand {
+  0%,
+  100% {
+    transform: rotate(4deg);
+  }
+  50% {
+    transform: rotate(-11deg);
+  }
+}
+
+.animate-robot-3d {
+  animation: robotFloat3D 4.5s ease-in-out infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.animate-robot-hand {
+  animation: robotWaveHand 2.6s ease-in-out infinite;
+  transform-origin: 70% 72%;
+  will-change: transform;
+}
+
+@keyframes waveFlow {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-wave-fast {
+  animation: waveFlow 5s linear infinite;
+  will-change: transform;
+  contain: layout style paint;
+}
+
+.animate-wave-slow {
+  animation: waveFlow 8s linear infinite reverse;
+  will-change: transform;
+  contain: layout style paint;
 }
