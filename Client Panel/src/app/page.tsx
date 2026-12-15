@@ -23,21 +23,74 @@ import {
   Brain,
   CheckCircle2,
   ShieldCheck,
+  ChevronLeft,
+  ChevronRight,
+  Star,
+  Mail,
+  MapPin,
+  Clock,
+  Send,
 } from "lucide-react";
 import Snow3D from "@/components/Snow3D";
 import { Lottie } from "lottie-react";
 import businessHeroAnim from "@/data/business-hero.json";
 import lookingEmojiAnim from "@/data/looking-emoji.json";
 
+function CompanyLogo({ className = "w-8 h-8" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 44 44" className={className} fill="none">
+      {/* Tilted purple orbit ring */}
+      <ellipse
+        cx="22"
+        cy="22"
+        rx="16"
+        ry="10"
+        transform="rotate(-32 22 22)"
+        stroke="#8b5cf6"
+        strokeWidth="2.4"
+      />
+      {/* Bold indigo H */}
+      <path
+        d="M15.5 12.5V31.5M28.5 12.5V31.5M15.5 22H28.5"
+        stroke="#4f46e5"
+        strokeWidth="4.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Yellow sparkle (+) top-right */}
+      <path
+        d="M34 6V12M31 9H37"
+        stroke="#fde047"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      {/* Yellow orbit dot bottom-left */}
+      <circle cx="10.5" cy="30.5" r="2.6" fill="#fde047" />
+    </svg>
+  );
+}
+
 export default function LandingPage() {
   const [activeNav, setActiveNav] = useState<
-    "home" | "features" | "pricing" | "faq"
+    "home" | "features" | "pricing" | "faq" | "contact"
   >("home");
   const [scrolled, setScrolled] = useState(false);
   const [yearly, setYearly] = useState(false);
-  const [lightTheme, setLightTheme] = useState(false);
+  const [lightTheme, setLightTheme] = useState(true);
   const [peekingCardIdx, setPeekingCardIdx] = useState(0);
+  const [testimonialIdx, setTestimonialIdx] = useState(0);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [modalOpen, setModalOpen] = useState(false);
+
+  // Inline Contact Form state
+  const [contactName, setContactName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactCompany, setContactCompany] = useState("");
+  const [contactTopic, setContactTopic] = useState("Book a Live Demo");
+  const [contactMessage, setContactMessage] = useState("");
+  const [contactSending, setContactSending] = useState(false);
+  const [contactSent, setContactSent] = useState(false);
+  const [contactError, setContactError] = useState<string | null>(null);
 
   useEffect(() => {
     const maxCards = yearly ? 2 : 4;
@@ -57,7 +110,9 @@ export default function LandingPage() {
     null
   );
 
-  function handleNavClick(id: "home" | "features" | "pricing" | "faq") {
+  function handleNavClick(
+    id: "home" | "features" | "pricing" | "faq" | "contact"
+  ) {
     setActiveNav(id);
     isClickScrollingRef.current = true;
     if (clickScrollTimerRef.current) {
@@ -73,6 +128,23 @@ export default function LandingPage() {
       setScrolled(window.scrollY > 40);
       if (isClickScrollingRef.current) return;
 
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 80;
+      const contactEl = document.getElementById("contact");
+      if (
+        atBottom ||
+        (contactEl &&
+          contactEl.getBoundingClientRect().top <= window.innerHeight * 0.45)
+      ) {
+        setActiveNav("contact");
+        return;
+      }
+      const faqEl = document.getElementById("faq");
+      if (faqEl && faqEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+        setActiveNav("faq");
+        return;
+      }
       const pricingEl = document.getElementById("pricing");
       if (pricingEl && pricingEl.getBoundingClientRect().top <= 160) {
         setActiveNav("pricing");
@@ -237,6 +309,7 @@ export default function LandingPage() {
                 { id: "features", label: "Features", href: "#features" },
                 { id: "pricing", label: "Pricing", href: "#pricing" },
                 { id: "faq", label: "FAQ", href: "#faq" },
+                { id: "contact", label: "Contact", href: "#contact" },
               ] as const
             ).map((item) => (
               <a
@@ -259,17 +332,6 @@ export default function LandingPage() {
                 )}
               </a>
             ))}
-            <button
-              onClick={() => {
-                setSubmitted(false);
-                setModalOpen(true);
-              }}
-              className={`transition cursor-pointer ${
-                lightTheme ? "hover:text-slate-900" : "hover:text-white"
-              }`}
-            >
-              Contact
-            </button>
           </nav>
 
           {/* Right Actions */}
@@ -1396,6 +1458,623 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* Testimonials & FAQ Section (Matching uploaded layout + Light/Dark theme) */}
+      <section
+        id="faq"
+        className="relative z-10 py-16 scroll-mt-[84px]"
+        style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
+      >
+        <div className="relative z-10 max-w-[1260px] mx-auto px-6 lg:px-10">
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 items-start">
+            {/* Left Half: Loved by Professionals / Testimonials */}
+            <div className="xl:col-span-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+              <div className="sm:col-span-5 space-y-3">
+                <div
+                  className={`inline-flex items-center px-3.5 py-1 rounded-full text-[11px] font-semibold ${
+                    lightTheme
+                      ? "bg-violet-100 text-violet-800"
+                      : "bg-[#41256f] text-[#faf8ff]"
+                  }`}
+                >
+                  Loved by Professionals
+                </div>
+                <h2
+                  className={`text-2xl sm:text-[28px] font-bold leading-tight ${
+                    lightTheme ? "text-slate-900" : "text-[#faf8ff]"
+                  }`}
+                >
+                  What Our Users Say
+                </h2>
+                <p
+                  className={`text-[13px] leading-relaxed ${
+                    lightTheme ? "text-slate-600" : "text-[#d5d0e7]"
+                  }`}
+                >
+                  Join thousands of companies already hiring smarter with Hire
+                  Senses.
+                </p>
+              </div>
+
+              <div className="sm:col-span-7 space-y-4">
+                {(() => {
+                  const testimonials = [
+                    {
+                      quote:
+                        "\"Hire Senses completely transformed our hiring process. We found top talent faster and saved so much time!\"",
+                      author: "Rakib Hasan",
+                      role: "HR Manager, TechVora",
+                      initials: "RH",
+                    },
+                    {
+                      quote:
+                        "\"The AI candidate screening is remarkably accurate. Our recruiting team cut time-to-hire by 65% in two months.\"",
+                      author: "Nadia Rahman",
+                      role: "Head of People, FinPulse",
+                      initials: "NR",
+                    },
+                    {
+                      quote:
+                        "\"Clean, fast, and collaborative. Hiring managers actually enjoy reviewing candidates now.\"",
+                      author: "Tariq Mahmud",
+                      role: "CTO, CloudCraft",
+                      initials: "TM",
+                    },
+                  ];
+                  const t = testimonials[testimonialIdx];
+                  return (
+                    <>
+                      <div
+                        className={`rounded-2xl border p-5 transition ${
+                          lightTheme
+                            ? "bg-slate-50 border-slate-200 shadow-sm"
+                            : "bg-[#14102b]/90 border-[#3d3166]"
+                        }`}
+                      >
+                        <div className="flex items-start gap-3.5">
+                          <div className="w-11 h-11 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                            {t.initials}
+                          </div>
+                          <div className="space-y-2.5 min-w-0">
+                            <p
+                              className={`text-[12.5px] leading-relaxed ${
+                                lightTheme ? "text-slate-700" : "text-[#e6e0fa]"
+                              }`}
+                            >
+                              {t.quote}
+                            </p>
+                            <div>
+                              <p
+                                className={`text-xs font-semibold ${
+                                  lightTheme
+                                    ? "text-slate-900"
+                                    : "text-[#faf8ff]"
+                                }`}
+                              >
+                                — {t.author}
+                              </p>
+                              <p
+                                className={`text-[11px] ${
+                                  lightTheme
+                                    ? "text-slate-500"
+                                    : "text-[#a59ec4]"
+                                }`}
+                              >
+                                {t.role}
+                              </p>
+                              <div className="flex items-center gap-0.5 mt-1.5">
+                                {[0, 1, 2, 3, 4].map((star) => (
+                                  <Star
+                                    key={star}
+                                    className="w-3 h-3 fill-amber-400 text-amber-400"
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Dots + Prev/Next */}
+                      <div className="flex items-center justify-between px-1">
+                        <div className="flex items-center gap-1.5">
+                          {testimonials.map((_, idx) => (
+                            <button
+                              key={idx}
+                              onClick={() => setTestimonialIdx(idx)}
+                              aria-label={`Testimonial ${idx + 1}`}
+                              className={`h-2 rounded-full transition-all cursor-pointer ${
+                                testimonialIdx === idx
+                                  ? "w-4 bg-[#631df9]"
+                                  : lightTheme
+                                  ? "w-2 bg-slate-300"
+                                  : "w-2 bg-white/25"
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() =>
+                              setTestimonialIdx((prev) =>
+                                prev === 0 ? testimonials.length - 1 : prev - 1
+                              )
+                            }
+                            aria-label="Previous testimonial"
+                            className={`w-7 h-7 rounded-full border flex items-center justify-center transition cursor-pointer ${
+                              lightTheme
+                                ? "border-slate-300 text-slate-700 hover:bg-slate-100"
+                                : "border-white/20 text-white/80 hover:bg-white/10"
+                            }`}
+                          >
+                            <ChevronLeft className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() =>
+                              setTestimonialIdx((prev) =>
+                                prev === testimonials.length - 1 ? 0 : prev + 1
+                              )
+                            }
+                            aria-label="Next testimonial"
+                            className={`w-7 h-7 rounded-full border flex items-center justify-center transition cursor-pointer ${
+                              lightTheme
+                                ? "border-slate-300 text-slate-700 hover:bg-slate-100"
+                                : "border-white/20 text-white/80 hover:bg-white/10"
+                            }`}
+                          >
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+            </div>
+
+            {/* Right Half: FAQ / Got Questions? */}
+            <div className="xl:col-span-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+              <div className="sm:col-span-5 space-y-3">
+                <div
+                  className={`inline-flex items-center px-3.5 py-1 rounded-full text-[11px] font-semibold ${
+                    lightTheme
+                      ? "bg-violet-100 text-violet-800"
+                      : "bg-[#41256f] text-[#faf8ff]"
+                  }`}
+                >
+                  FAQ
+                </div>
+                <h2
+                  className={`text-2xl sm:text-[28px] font-bold leading-tight ${
+                    lightTheme ? "text-slate-900" : "text-[#faf8ff]"
+                  }`}
+                >
+                  Got Questions?
+                </h2>
+                <p
+                  className={`text-[13px] leading-relaxed ${
+                    lightTheme ? "text-slate-600" : "text-[#d5d0e7]"
+                  }`}
+                >
+                  Find answers to common questions about Hire Senses.
+                </p>
+                <button
+                  onClick={() => setOpenFaq(0)}
+                  className={`inline-flex items-center gap-1.5 text-xs font-semibold transition cursor-pointer ${
+                    lightTheme
+                      ? "text-[#631df9] hover:text-[#4f46e5]"
+                      : "text-[#a78bfa] hover:text-white"
+                  }`}
+                >
+                  View All FAQs <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="sm:col-span-7 space-y-2.5">
+                {[
+                  {
+                    q: "Is there a free plan?",
+                    a: "Yes! Our Free plan gives you 3 open jobs, 2 recruiter seats, and 20 AI analyses per month with no credit card required.",
+                  },
+                  {
+                    q: "Can I upgrade anytime?",
+                    a: "Absolutely. You can upgrade or switch between Monthly and Yearly plans anytime from your workspace billing settings.",
+                  },
+                  {
+                    q: "Do you offer refunds?",
+                    a: "Yes, we offer a 14-day money-back guarantee on all paid plans if Hire Senses isn't the right fit for your team.",
+                  },
+                ].map((item, idx) => (
+                  <div
+                    key={item.q}
+                    className={`rounded-xl border overflow-hidden transition ${
+                      lightTheme
+                        ? "bg-slate-50 border-slate-200"
+                        : "bg-[#14102b]/90 border-[#3d3166]"
+                    }`}
+                  >
+                    <button
+                      onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
+                      className={`w-full px-4 py-3 flex items-center justify-between text-left text-[13px] font-medium cursor-pointer ${
+                        lightTheme ? "text-slate-900" : "text-[#faf8ff]"
+                      }`}
+                    >
+                      <span>{item.q}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 shrink-0 transition-transform ${
+                          lightTheme ? "text-slate-500" : "text-[#a59ec4]"
+                        } ${openFaq === idx ? "rotate-180" : ""}`}
+                      />
+                    </button>
+                    {openFaq === idx && (
+                      <div
+                        className={`px-4 pb-3 text-[12px] leading-relaxed ${
+                          lightTheme ? "text-slate-600" : "text-[#d5d0e7]"
+                        }`}
+                      >
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Production-Level Contact Section */}
+      <section
+        id="contact"
+        className="relative z-10 py-20 scroll-mt-[84px]"
+        style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
+      >
+        <div className="relative z-10 max-w-[1260px] mx-auto px-6 lg:px-10">
+          <div
+            className={`rounded-3xl border p-8 lg:p-12 transition ${
+              lightTheme
+                ? "bg-slate-50/90 border-slate-200 shadow-xl shadow-slate-200/60"
+                : "bg-[#120e26]/90 border-[#3d3166] shadow-2xl shadow-black/40"
+            }`}
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+              {/* Left Info Column */}
+              <div className="lg:col-span-5 space-y-6">
+                <div
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold ${
+                    lightTheme
+                      ? "bg-violet-100 text-violet-800"
+                      : "bg-[#41256f] text-[#faf8ff]"
+                  }`}
+                >
+                  <CompanyLogo className="w-4 h-4 shrink-0" />
+                  Get in Touch
+                </div>
+
+                <h2
+                  className={`text-3xl sm:text-4xl font-bold leading-tight ${
+                    lightTheme ? "text-slate-900" : "text-[#faf8ff]"
+                  }`}
+                >
+                  Let&apos;s Talk About Your{" "}
+                  <span className="bg-gradient-to-r from-[#7c3aed] via-[#a855f7] to-[#d946ef] bg-clip-text text-transparent">
+                    Next Great Hire
+                  </span>
+                </h2>
+
+                <p
+                  className={`text-sm leading-relaxed ${
+                    lightTheme ? "text-slate-600" : "text-[#d5d0e7]"
+                  }`}
+                >
+                  Have a question about pricing, custom enterprise plans, or AI
+                  candidate screening? Send us a message and our team will reply
+                  within 2 hours.
+                </p>
+
+                <div className="space-y-3.5 pt-2">
+                  {[
+                    {
+                      icon: Mail,
+                      label: "Email Us",
+                      value: "hello@hiresenses.io",
+                    },
+                    {
+                      icon: MapPin,
+                      label: "Office",
+                      value: "Banani, Road 11, Dhaka 1213",
+                    },
+                    {
+                      icon: Clock,
+                      label: "Response Time",
+                      value: "Mon–Sat · Under 2 hours",
+                    },
+                  ].map((info) => {
+                    const Icon = info.icon;
+                    return (
+                      <div
+                        key={info.label}
+                        className={`flex items-center gap-3.5 p-3.5 rounded-2xl border ${
+                          lightTheme
+                            ? "bg-white border-slate-200"
+                            : "bg-[#191338]/80 border-white/10"
+                        }`}
+                      >
+                        <div
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                            lightTheme
+                              ? "bg-violet-100 text-violet-700"
+                              : "bg-[#631df9]/25 text-[#a78bfa]"
+                          }`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p
+                            className={`text-[11px] font-medium ${
+                              lightTheme ? "text-slate-500" : "text-[#a59ec4]"
+                            }`}
+                          >
+                            {info.label}
+                          </p>
+                          <p
+                            className={`text-sm font-semibold ${
+                              lightTheme ? "text-slate-900" : "text-[#faf8ff]"
+                            }`}
+                          >
+                            {info.value}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right Form Column */}
+              <div className="lg:col-span-7">
+                <div
+                  className={`rounded-2xl border p-6 sm:p-8 ${
+                    lightTheme
+                      ? "bg-white border-slate-200 shadow-sm"
+                      : "bg-[#090719]/90 border-[#3d3166]"
+                  }`}
+                >
+                  {contactSent ? (
+                    <div className="py-12 text-center space-y-3">
+                      <div className="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-500">
+                        <CheckCircle2 className="w-7 h-7" />
+                      </div>
+                      <h3
+                        className={`text-xl font-bold ${
+                          lightTheme ? "text-slate-900" : "text-white"
+                        }`}
+                      >
+                        Message Sent Successfully!
+                      </h3>
+                      <p
+                        className={`text-sm max-w-sm mx-auto ${
+                          lightTheme ? "text-slate-600" : "text-[#d5d0e7]"
+                        }`}
+                      >
+                        Thank you for reaching out. Your request has been saved
+                        and our team will contact you shortly.
+                      </p>
+                      <button
+                        onClick={() => setContactSent(false)}
+                        className="mt-2 px-5 py-2 rounded-xl bg-[#631df9] text-white text-xs font-semibold hover:bg-[#7434ff] transition cursor-pointer"
+                      >
+                        Send Another Message
+                      </button>
+                    </div>
+                  ) : (
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        setContactSending(true);
+                        setContactError(null);
+                        try {
+                          const res = await fetch("/api/leads", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              name: contactName,
+                              email: contactEmail,
+                              company: contactCompany,
+                              message: `[${contactTopic}] ${contactMessage}`,
+                            }),
+                          });
+                          const data = await res.json();
+                          if (!res.ok) {
+                            setContactError(
+                              data.error ?? "Failed to send message."
+                            );
+                          } else {
+                            setContactSent(true);
+                            setContactName("");
+                            setContactEmail("");
+                            setContactCompany("");
+                            setContactMessage("");
+                          }
+                        } catch {
+                          setContactError("Network error. Please try again.");
+                        } finally {
+                          setContactSending(false);
+                        }
+                      }}
+                      className="space-y-4"
+                    >
+                      {contactError && (
+                        <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-2.5 text-xs text-rose-500">
+                          {contactError}
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label
+                            className={`block text-xs font-semibold mb-1.5 ${
+                              lightTheme ? "text-slate-700" : "text-[#d5d0e7]"
+                            }`}
+                          >
+                            Full Name
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="Rakib Hasan"
+                            value={contactName}
+                            onChange={(e) => setContactName(e.target.value)}
+                            className={`w-full rounded-xl border px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#631df9] ${
+                              lightTheme
+                                ? "bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400"
+                                : "bg-[#14102b] border-[#3d3166] text-white placeholder:text-slate-500"
+                            }`}
+                          />
+                        </div>
+                        <div>
+                          <label
+                            className={`block text-xs font-semibold mb-1.5 ${
+                              lightTheme ? "text-slate-700" : "text-[#d5d0e7]"
+                            }`}
+                          >
+                            Work Email
+                          </label>
+                          <input
+                            type="email"
+                            required
+                            placeholder="rakib@company.com"
+                            value={contactEmail}
+                            onChange={(e) => setContactEmail(e.target.value)}
+                            className={`w-full rounded-xl border px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#631df9] ${
+                              lightTheme
+                                ? "bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400"
+                                : "bg-[#14102b] border-[#3d3166] text-white placeholder:text-slate-500"
+                            }`}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label
+                            className={`block text-xs font-semibold mb-1.5 ${
+                              lightTheme ? "text-slate-700" : "text-[#d5d0e7]"
+                            }`}
+                          >
+                            Company Name
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="TechVora Ltd."
+                            value={contactCompany}
+                            onChange={(e) => setContactCompany(e.target.value)}
+                            className={`w-full rounded-xl border px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#631df9] ${
+                              lightTheme
+                                ? "bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400"
+                                : "bg-[#14102b] border-[#3d3166] text-white placeholder:text-slate-500"
+                            }`}
+                          />
+                        </div>
+                        <div>
+                          <label
+                            className={`block text-xs font-semibold mb-1.5 ${
+                              lightTheme ? "text-slate-700" : "text-[#d5d0e7]"
+                            }`}
+                          >
+                            Inquiry Topic
+                          </label>
+                          <select
+                            value={contactTopic}
+                            onChange={(e) => setContactTopic(e.target.value)}
+                            className={`w-full rounded-xl border px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#631df9] ${
+                              lightTheme
+                                ? "bg-slate-50 border-slate-200 text-slate-900"
+                                : "bg-[#14102b] border-[#3d3166] text-white"
+                            }`}
+                          >
+                            <option value="Book a Live Demo">
+                              Book a Live Demo
+                            </option>
+                            <option value="Enterprise / Custom Plan">
+                              Enterprise / Custom Plan
+                            </option>
+                            <option value="General Inquiry">
+                              General Inquiry
+                            </option>
+                            <option value="Technical Support">
+                              Technical Support
+                            </option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label
+                          className={`block text-xs font-semibold mb-1.5 ${
+                            lightTheme ? "text-slate-700" : "text-[#d5d0e7]"
+                          }`}
+                        >
+                          Message
+                        </label>
+                        <textarea
+                          rows={4}
+                          required
+                          placeholder="Tell us about your team size and hiring goals..."
+                          value={contactMessage}
+                          onChange={(e) => setContactMessage(e.target.value)}
+                          className={`w-full rounded-xl border px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#631df9] ${
+                            lightTheme
+                              ? "bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400"
+                              : "bg-[#14102b] border-[#3d3166] text-white placeholder:text-slate-500"
+                          }`}
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={contactSending}
+                        className="w-full py-3 rounded-xl bg-gradient-to-r from-[#631df9] to-[#7c3aed] hover:brightness-110 disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#631df9]/30 transition cursor-pointer"
+                      >
+                        <Send className="w-4 h-4" />
+                        {contactSending ? "Sending..." : "Send Message"}
+                      </button>
+                    </form>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Clean Footer */}
+      <footer
+        className={`relative z-10 border-t py-8 ${
+          lightTheme
+            ? "border-slate-200 bg-white text-slate-600"
+            : "border-white/10 bg-[#090719] text-[#a59ec4]"
+        }`}
+      >
+        <div className="max-w-[1260px] mx-auto px-6 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <CompanyLogo className="w-8 h-8 shrink-0" />
+            <span
+              className={`font-semibold text-sm ${
+                lightTheme ? "text-slate-900" : "text-white"
+              }`}
+            >
+              Hire Senses
+            </span>
+            <span className="text-xs ml-1">
+              Smarter Hiring. Stronger Teams.
+            </span>
+          </div>
+          <p className="text-xs">
+            © 2026 Hire Senses. All rights reserved.
+          </p>
+        </div>
+      </footer>
       </div>
 
       {/* Lead / Get Started Modal */}
