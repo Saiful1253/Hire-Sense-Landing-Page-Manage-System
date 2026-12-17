@@ -176,7 +176,7 @@ export default function LandingPage() {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const res = await fetch("/api/leads", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:4000"}/api/leads`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1874,7 +1874,7 @@ export default function LandingPage() {
                         setContactSending(true);
                         setContactError(null);
                         try {
-                          const res = await fetch("/api/leads", {
+                          const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:4000"}/api/leads`, {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
                             body: JSON.stringify({
